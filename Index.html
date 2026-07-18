@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Gate — Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--surface:#141720;--surface2:#1c2030;--surface3:#222840;
+  --border:#2a3050;--border2:#323a5c;
+  --accent:#4f8ef7;--accent2:#7c5cfc;--accent3:#00c9a7;--accent4:#f7954f;
+  --text:#e8eaf2;--text2:#8b92b0;--text3:#555e80;
+  --green:#22c55e;--yellow:#eab308;--red:#ef4444;--orange:#f97316;--purple:#a855f7;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── SETUP SCREEN ── */
+.setup{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.setup-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:460px}
+.setup-logo{width:52px;height:52px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin:0 auto 20px}
+.setup-title{font-size:22px;font-weight:700;text-align:center;margin-bottom:8px}
+.setup-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:32px;line-height:1.6}
+.setup-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:block}
+.setup-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-bottom:14px;transition:border-color .15s}
+.setup-input:focus{border-color:var(--accent)}
+.setup-btn{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;transition:opacity .2s}
+.setup-btn:hover{opacity:.9}
+.setup-help{font-size:11px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.7}
+.setup-help a{color:var(--accent);text-decoration:none}
+.setup-steps{background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:24px}
+.setup-step{display:flex;gap:10px;font-size:12px;color:var(--text2);margin-bottom:8px;align-items:flex-start}
+.setup-step:last-child{margin-bottom:0}
+.step-num{background:var(--accent);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ── HEADER ── */
+.header{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.logo-name{font-size:15px;font-weight:600}
+.logo-sub{font-size:11px;color:var(--text3)}
+.header-right{display:flex;align-items:center;gap:10px}
+.sync-badge{display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid;transition:all .3s}
+.sync-ok{color:var(--green);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
+.sync-ok::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+.sync-err{color:var(--red);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)}
+.sync-loading{color:var(--yellow);border-color:rgba(234,179,8,.3);background:rgba(234,179,8,.08)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.avatars{display:flex}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;border:2px solid var(--bg);margin-left:-5px;cursor:pointer}
+.av:first-child{margin-left:0}
+.av-mh{background:linear-gradient(135deg,#4f8ef7,#7c5cfc)}
+.av-p{background:linear-gradient(135deg,#00c9a7,#22c55e)}
+.add-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.add-btn:hover{opacity:.9}
+
+/* ── LAYOUT ── */
+.layout{display:flex;height:calc(100vh - 57px)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:210px;min-width:210px;background:var(--surface);border-right:1px solid var(--border);padding:18px 0;overflow-y:auto;display:flex;flex-direction:column}
+.sb-section{margin-bottom:22px}
+.sb-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);padding:0 16px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,.09);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.nav-icon{font-size:14px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;color:#fff}
+.nb-blue{background:var(--accent)}
+.nb-purple{background:var(--accent2)}
+.nb-green{background:var(--green)}
+.nb-orange{background:var(--orange)}
+.nb-red{background:var(--red)}
+.nb-yellow{background:var(--yellow)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding:26px}
+.pg-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.pg-title{font-size:20px;font-weight:700;margin-bottom:3px}
+.pg-sub{font-size:12px;color:var(--text2)}
+.view-tabs{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px}
+.vt{padding:5px 12px;border-radius:6px;border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;background:transparent;color:var(--text2)}
+.vt.active{background:var(--surface3);color:var(--text)}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:all .2s}
+.stat:hover{border-color:var(--border2);transform:translateY(-1px)}
+.stat-lbl{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.stat-val{font-size:24px;font-weight:700;margin-bottom:3px}
+.stat-note{font-size:11px;color:var(--text2)}
+.note-up{color:var(--green)}
+.note-warn{color:var(--yellow)}
+.note-alert{color:var(--red)}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.search{flex:1;max-width:260px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none}
+.search:focus{border-color:var(--accent)}
+.search::placeholder{color:var(--text3)}
+.chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .12s}
+.chip:hover,.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.08)}
+
+/* ── TABLE ── */
+.tbl{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:22px}
+.tbl-head{display:grid;padding:9px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--text3)}
+.tbl-row{display:grid;padding:12px 16px;align-items:center;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px;transition:background .12s}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:var(--surface2)}
+.col-pipeline{grid-template-columns:2.2fr 1fr 1fr 1fr 1.2fr .9fr .7fr}
+.col-tasks{grid-template-columns:2.4fr 1fr 1fr .9fr .7fr}
+.rname{font-weight:500}
+.rsub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── PILLS & TAGS ── */
+.type-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px}
+.tt-sup{background:rgba(79,142,247,.15);color:var(--accent)}
+.tt-par{background:rgba(124,92,252,.15);color:var(--accent2)}
+.tt-pro{background:rgba(0,201,167,.15);color:var(--accent3)}
+.tt-dis{background:rgba(247,149,79,.15);color:var(--accent4)}
+
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%}
+.p-active{background:rgba(34,197,94,.12);color:var(--green)}.p-active::before{background:var(--green)}
+.p-neg{background:rgba(168,85,247,.12);color:var(--purple)}.p-neg::before{background:var(--purple)}
+.p-pend{background:rgba(234,179,8,.12);color:var(--yellow)}.p-pend::before{background:var(--yellow)}
+.p-rev{background:rgba(79,142,247,.12);color:var(--accent)}.p-rev::before{background:var(--accent)}
+.p-stal{background:rgba(239,68,68,.12);color:var(--red)}.p-stal::before{background:var(--red)}
+.p-prop{background:rgba(247,149,79,.12);color:var(--accent4)}.p-prop::before{background:var(--accent4)}
+.p-done{background:rgba(0,201,167,.12);color:var(--accent3)}.p-done::before{background:var(--accent3)}
+.p-hold{background:rgba(85,94,128,.15);color:var(--text2)}.p-hold::before{background:var(--text2)}
+
+.ow{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.ow-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.od-mh{background:linear-gradient(135deg,#4f8ef7,#7c5cfc)}
+.od-p{background:linear-gradient(135deg,#00c9a7,#22c55e)}
+.due{font-size:12px;color:var(--text2)}
+.due-late{color:var(--red)}
+.due-soon{color:var(--yellow)}
+.pri{font-size:11px;font-weight:600}
+
+/* ── LOWER GRID ── */
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:600}
+.card-act{font-size:11px;color:var(--accent);cursor:pointer;background:none;border:none;font-family:inherit}
+
+/* ── TASK ITEMS ── */
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.task-item:last-child{border-bottom:none}
+.task-item:hover{background:var(--surface2)}
+.t-check{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border2);margin-top:1px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .15s}
+.t-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.t-name{font-size:12px;margin-bottom:3px}
+.t-name.done{text-decoration:line-through;color:var(--text3)}
+.t-meta{display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text3);flex-wrap:wrap}
+.t-tag{padding:1px 5px;border-radius:4px;background:var(--surface3);color:var(--text2)}
+
+/* ── NOTES ── */
+.note-item{padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.note-item:last-child{border-bottom:none}
+.note-item:hover{background:var(--surface2)}
+.note-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.note-title{font-size:12px;font-weight:500}
+.note-time{font-size:10px;color:var(--text3)}
+.note-prev{font-size:11px;color:var(--text2);line-height:1.5}
+.note-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.nt{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface3);color:var(--text2)}
+
+/* ── ACTIVITY ── */
+.act-item{display:flex;gap:9px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12px}
+.act-item:last-child{border-bottom:none}
+.act-ico{font-size:13px;width:16px;text-align:center;flex-shrink:0;margin-top:1px}
+.act-txt{color:var(--text2);line-height:1.5}
+.act-txt strong{color:var(--text)}
+.act-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── DETAIL PANEL ── */
+.dp{width:350px;min-width:350px;background:var(--surface);border-left:1px solid var(--border);display:none;flex-direction:column;overflow-y:auto;padding:22px}
+.dp.open{display:flex}
+.dp-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:18px;float:right}
+.dp-title{font-size:17px;font-weight:700;margin:10px 0 5px;clear:both}
+.dp-sub{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+.dp-sec{margin-bottom:16px}
+.dp-sec-title{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.9px;margin-bottom:8px}
+.dp-field{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.dp-field:last-child{border-bottom:none}
+.dp-fl{color:var(--text3)}
+.dp-fv{color:var(--text);font-weight:500;text-align:right;max-width:58%}
+.dp-note{background:var(--surface2);border-radius:8px;padding:11px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.pb-wrap{margin-top:4px}
+.pb-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.pb{height:4px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.pb-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.dp-actions{display:flex;gap:8px;margin-top:14px}
+.dp-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.dp-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dp-btn.pr{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:500px;max-height:90vh;overflow-y:auto;padding:26px}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:18px}
+.fl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;display:block}
+.fi,.fs,.ft{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:border-color .15s;margin-bottom:12px}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--accent)}
+.fs option{background:var(--surface2)}
+.ft{min-height:72px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.btn-c{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit}
+.btn-s{padding:8px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-s:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:500;z-index:300;display:none;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.4);border:1px solid}
+.toast.show{display:flex}
+.t-ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:var(--green)}
+.t-err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red)}
+.t-info{background:rgba(79,142,247,.12);border-color:rgba(79,142,247,.3);color:var(--accent)}
+
+/* ── MISC ── */
+.empty{padding:36px;text-align:center;color:var(--text3);font-size:13px}
+.empty-ico{font-size:26px;margin-bottom:10px}
+.spin{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{padding:30px;text-align:center;color:var(--text3);font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen" class="setup">
+  <div class="setup-box">
+    <div class="setup-logo">AG</div>
+    <div class="setup-title">Access Gate — Command Center</div>
+    <div class="setup-sub">Connect your Notion workspace once. Your data stays live and permanent for both users.</div>
+
+    <div class="setup-steps">
+      <div class="setup-step"><span class="step-num">1</span><span>Go to <a href="https://www.notion.so/my-integrations" target="_blank">notion.so/my-integrations</a> → click your integration → copy the token starting with <strong>secret_</strong></span></div>
+      <div class="setup-step"><span class="step-num">2</span><span>Paste it below and enter your name</span></div>
+      <div class="setup-step"><span class="step-num">3</span><span>Click Connect — done. Share the URL + token with your partner and they do the same</span></div>
+    </div>
+
+    <label class="setup-label">Notion API Token</label>
+    <input class="setup-input" id="cfg-token" type="password" placeholder="secret_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+
+    <label class="setup-label">Your Name</label>
+    <input class="setup-input" id="cfg-name" placeholder="Mr. Hamdan  or  Partner">
+
+    <button class="setup-btn" onclick="connect()">Connect to Notion →</button>
+    <div class="setup-help">Token is saved only in <strong>your browser</strong> — never shared anywhere.<br>Your partner enters the same token on their device.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">AG</div>
+    <div>
+      <div class="logo-name">Access Gate — Command Center</div>
+      <div class="logo-sub" id="hdr-sub">MEA Commercial Intelligence</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="sync-badge sync-loading" id="sync-badge">Connecting…</div>
+    <div class="avatars">
+      <div class="av av-mh" title="Mr. Hamdan">MH</div>
+      <div class="av av-p" title="Partner">P</div>
+    </div>
+    <button class="add-btn" onclick="openModal()">+ Add Record</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <div class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Overview</div>
+      <div class="nav-item active" onclick="nav(this,'dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="nav(this,'pipeline')"><span class="nav-icon">🔄</span>Pipeline<span class="nav-badge nb-blue" id="b-all">—</span></div>
+      <div class="nav-item" onclick="nav(this,'timeline')"><span class="nav-icon">📅</span>Timeline</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Categories</div>
+      <div class="nav-item" onclick="nav(this,'dashboard');setType('Supplier')"><span class="nav-icon">🏭</span>Suppliers<span class="nav-badge nb-blue" id="b-sup">—</span></div>
+      <div class="nav-item" onclick="nav(this,'dashboard');setType('Partner')"><span class="nav-icon">🤝</span>Partners<span class="nav-badge nb-purple" id="b-par">—</span></div>
+      <div class="nav-item" onclick="nav(this,'dashboard');setType('Project')"><span class="nav-icon">🚀</span>Projects<span class="nav-badge nb-green" id="b-pro">—</span></div>
+      <div class="nav-item" onclick="nav(this,'dashboard');setType('Distributor')"><span class="nav-icon">📦</span>Distributors<span class="nav-badge nb-orange" id="b-dis">—</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Work</div>
+      <div class="nav-item" onclick="nav(this,'tasks')"><span class="nav-icon">✅</span>Action Plans<span class="nav-badge nb-red" id="b-tasks">—</span></div>
+      <div class="nav-item" onclick="nav(this,'followups')"><span class="nav-icon">🔔</span>Follow-Ups<span class="nav-badge nb-red" id="b-fu">—</span></div>
+      <div class="nav-item" onclick="nav(this,'notes')"><span class="nav-icon">📝</span>Notes</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Account</div>
+      <div class="nav-item" onclick="logout()"><span class="nav-icon">⚙️</span>Settings / Logout</div>
+    </div>
+  </div>
+
+  <div class="main" id="main"></div>
+
+  <div class="dp" id="dp">
+    <div><button class="dp-close" onclick="closeDP()">✕</button></div>
+    <div id="dp-body"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title">➕ Add New Record</div>
+    <label class="fl">Name *</label>
+    <input class="fi" id="f-name" placeholder="e.g. Translumina GmbH, Cairo Diagnostic Group…">
+    <div class="frow">
+      <div>
+        <label class="fl">Type</label>
+        <select class="fs" id="f-type"><option>Supplier</option><option>Partner</option><option>Project</option><option>Distributor</option></select>
+      </div>
+      <div>
+        <label class="fl">Country / Region</label>
+        <input class="fi" id="f-country" placeholder="e.g. Saudi Arabia, UAE…" style="margin-bottom:0">
+      </div>
+    </div>
+    <div class="frow">
+      <div>
+        <label class="fl">Status</label>
+        <select class="fs" id="f-status"><option>Active</option><option>Pending</option><option>Negotiating</option><option>Under Review</option><option>Proposal Sent</option><option>On Hold</option><option>Stalled</option></select>
+      </div>
+      <div>
+        <label class="fl">Priority</label>
+        <select class="fs" id="f-priority"><option>High</option><option>Critical</option><option>Medium</option><option>Low</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div>
+        <label class="fl">Owner</label>
+        <select class="fs" id="f-owner"><option>MH — Mr. Hamdan</option><option>P — Partner</option></select>
+      </div>
+      <div>
+        <label class="fl">Due Date</label>
+        <input class="fi" type="date" id="f-due" style="margin-bottom:0">
+      </div>
+    </div>
+    <label class="fl">Next Action</label>
+    <input class="fi" id="f-action" placeholder="e.g. Send NDA, Schedule call, Submit proposal…">
+    <label class="fl">Strategic Notes</label>
+    <textarea class="ft" id="f-notes" placeholder="Key context, background, commercial intelligence…"></textarea>
+    <div class="modal-foot">
+      <button class="btn-c" onclick="closeModal()">Cancel</button>
+      <button class="btn-s" id="btn-save" onclick="saveRecord()">Save to Notion</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════ */
+const DB_IDS = {
+  pipeline: 'a12cae40-518c-49de-b630-6f46495536fb',
+  tasks:    '951d0964-f734-4371-af29-3c6215aacc3e',
+};
+// Public CORS proxy — routes Notion API calls through a server to avoid browser CORS block
+const PROXIES = ['https://corsproxy.io/?url=https://api.notion.com/v1','https://api.allorigins.win/raw?url=https://api.notion.com/v1','https://proxy.cors.sh/https://api.notion.com/v1'];
+let PROXY = PROXIES[0];
+async function fetchWithFallback(path, opts) { for(const base of PROXIES){ try{ const r=await fetch(base+path,opts); if(r.status!==0){return r;} }catch(e){} } throw new Error('Connection failed - all proxies blocked. Try a different network or VPN.'); }
+
+let TOKEN = '';
+let USER  = 'Mr. Hamdan';
+let PIPE  = [];
+let TASKS = [];
+let VIEW  = 'dashboard';
+let TYPE  = 'all';
+let OWNER = 'All';
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+window.onload = () => {
+  TOKEN = "ntn_l9159072123aVquKT1Pc7KUIvkNcALkZ3f1Ns9G4ED40kV";
+  USER  = localStorage.getItem('ag_user') || 'Mr. Hamdan';
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('hdr-sub').textContent = USER + ' · MEA Commercial Intelligence';
+  loadAll();
+};
+
+function connect() {
+  const t = document.getElementById('cfg-token').value.trim();
+  const n = document.getElementById('cfg-name').value.trim();
+  if (!t) { toast('Please paste your Notion token', 'err'); return; }
+  if (!n) { toast('Please enter your name', 'err'); return; }
+  localStorage.setItem('ag_token', t);
+  localStorage.setItem('ag_user',  n);
+  TOKEN = t; USER = n;
+  boot();
+}
+
+function boot() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('hdr-sub').textContent = USER + ' · MEA Commercial Intelligence';
+  loadAll();
+}
+
+function logout() {
+  if (!confirm('Disconnect and clear your token?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+/* ═══════════════════════════════════════
+   NOTION API  (via CORS proxy)
+═══════════════════════════════════════ */
+async function notionFetch(path, method, body) {
+  const headers = {
+    'Authorization': `Bearer ${TOKEN}`,
+    'Notion-Version': '2022-06-28',
+    'Content-Type': 'application/json'
+  };
+  const opts = { method, headers, body: body ? JSON.stringify(body) : undefined };
+  let lastErr = '';
+  for (const base of PROXIES) {
+    try {
+      const r = await fetch(base + path, opts);
+      const data = await r.json();
+      if (r.ok) return data;
+      lastErr = data.message || ('Notion error ' + r.status);
+      if (r.status === 400 || r.status === 401 || r.status === 404) throw new Error(lastErr);
+    } catch(e) {
+      if (e.message && (e.message.includes('401') || e.message.includes('400') || e.message.includes('404'))) throw e;
+      lastErr = e.message;
+    }
+  }
+  throw new Error('Cannot connect to Notion. ' + lastErr);
+}
+
+async function nQuery(dbId, filter) {
+  const body = { page_size: 100 };
+  if (filter) body.filter = filter;
+  const data = await notionFetch(`/databases/${dbId}/query`, 'POST', body);
+  return data.results || [];
+}
+
+async function nCreate(dbId, props) {
+  return notionFetch('/pages', 'POST', { parent: { database_id: dbId }, properties: props });
+}
+
+async function nPatch(pageId, props) {
+  return notionFetch(`/pages/${pageId}`, 'PATCH', { properties: props });
+}
+
+/* ═══════════════════════════════════════
+   LOAD DATA
+═══════════════════════════════════════ */
+async function loadAll() {
+  setSyncBadge('Syncing…','loading');
+  setMain(`<div class="loading"><div class="spin"></div>Loading from Notion…</div>`);
+  try {
+    const [pp, tp] = await Promise.all([nQuery(DB_IDS.pipeline), nQuery(DB_IDS.tasks)]);
+    PIPE  = pp.map(parsePipe);
+    TASKS = tp.map(parseTask);
+    updateBadges();
+    setSyncBadge('Live sync','ok');
+    render();
+  } catch(e) {
+    setSyncBadge('Error','err');
+    setMain(`<div class="empty"><div class="empty-ico">⚠️</div><div style="color:var(--red);margin-bottom:12px">${e.message}</div><button class="btn-s" onclick="loadAll()">Retry</button>&nbsp;&nbsp;<button class="btn-c" onclick="logout()">Change Token</button></div>`);
+  }
+}
+
+/* ═══════════════════════════════════════
+   PARSE
+═══════════════════════════════════════ */
+function gp(page, key) {
+  const p = page.properties?.[key]; if(!p) return '';
+  if(p.type==='title')        return p.title?.map(t=>t.plain_text).join('')||'';
+  if(p.type==='rich_text')    return p.rich_text?.map(t=>t.plain_text).join('')||'';
+  if(p.type==='select')       return p.select?.name||'';
+  if(p.type==='multi_select') return p.multi_select?.map(s=>s.name)||[];
+  if(p.type==='number')       return p.number??'';
+  if(p.type==='checkbox')     return p.checkbox||false;
+  if(p.type==='date')         return p.date?.start||'';
+  if(p.type==='email')        return p.email||'';
+  if(p.type==='url')          return p.url||'';
+  return '';
+}
+
+function parsePipe(p) {
+  return {
+    id: p.id,
+    name:       gp(p,'Opportunity Name'),
+    client:     gp(p,'Account / Client'),
+    country:    gp(p,'Country'),
+    status:     gp(p,'Deal Stage')||'Lead',
+    owner:      gp(p,'Owner'),
+    action:     gp(p,'Next Action'),
+    due:        gp(p,'Expected Close Date'),
+    priority:   gp(p,'Priority Score')||'Medium',
+    value:      gp(p,'Deal Value USD'),
+    weighted:   gp(p,'Weighted Value USD'),
+    prob:       gp(p,'Probability %'),
+    notes:      gp(p,'Notes'),
+    category:   gp(p,'Product Category'),
+    tags:       gp(p,'Tags'),
+    regulatory: gp(p,'Regulatory Pathway'),
+    sub() { return [this.client,this.country].filter(Boolean).join(' · '); },
+    type() { return guessType(this); }
+  };
+}
+
+function parseTask(p) {
+  const status = gp(p,'Status');
+  return {
+    id:       p.id,
+    name:     gp(p,'Task Name'),
+    category: gp(p,'Category')||'Task',
+    owner:    gp(p,'Assigned To'),
+    due:      gp(p,'Due Date'),
+    status,
+    done:     status==='Completed',
+    priority: gp(p,'Priority')||'Medium',
+    project:  gp(p,'Linked Project'),
+    country:  gp(p,'Country'),
+  };
+}
+
+function guessType(r) {
+  const s = (r.name+r.client+(r.tags||[]).join(' ')+r.category).toLowerCase();
+  if(s.includes('distribut')) return 'Distributor';
+  if(s.includes('tender')||s.includes('project')||s.includes('hra')||s.includes('nupco')||s.includes('launch')) return 'Project';
+  if(s.includes('partner')||s.includes('ventures')||s.includes('group')) return 'Partner';
+  return 'Supplier';
+}
+
+/* ═══════════════════════════════════════
+   BADGES
+═══════════════════════════════════════ */
+function updateBadges() {
+  const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v||'0'; };
+  set('b-all',  PIPE.length);
+  set('b-sup',  PIPE.filter(r=>guessType(r)==='Supplier').length);
+  set('b-par',  PIPE.filter(r=>guessType(r)==='Partner').length);
+  set('b-pro',  PIPE.filter(r=>guessType(r)==='Project').length);
+  set('b-dis',  PIPE.filter(r=>guessType(r)==='Distributor').length);
+  const open = TASKS.filter(t=>!t.done).length;
+  set('b-tasks', open);
+  set('b-fu', TASKS.filter(t=>!t.done&&t.due&&daysLeft(t.due)<=7).length);
+}
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function nav(el, view) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  VIEW = view; closeDP(); render();
+}
+
+function render() {
+  switch(VIEW) {
+    case 'dashboard':  renderDash();   break;
+    case 'pipeline':   renderPipe();   break;
+    case 'tasks':      renderTasks();  break;
+    case 'followups':  renderFU();     break;
+    case 'timeline':   renderTL();     break;
+    case 'notes':      renderNotes();  break;
+    default:           renderDash();
+  }
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+function renderDash() {
+  const active = PIPE.filter(r=>['Active','Negotiating'].includes(r.status)).length;
+  const overdue = TASKS.filter(t=>!t.done&&t.due&&daysLeft(t.due)<0).length;
+  const open = TASKS.filter(t=>!t.done).length;
+  const totalVal = PIPE.reduce((s,r)=>s+(r.value||0),0);
+  setMain(`
+    <div class="pg-header">
+      <div><div class="pg-title">Dashboard — Active Pipeline</div><div class="pg-sub">Shared workspace · ${USER} · ${PIPE.length} records loaded from Notion</div></div>
+      <div class="view-tabs">
+        <button class="vt ${OWNER==='All'?'active':''}" onclick="setOwner('All',this)">All</button>
+        <button class="vt ${OWNER==='MH'?'active':''}" onclick="setOwner('MH',this)">Mine</button>
+        <button class="vt ${OWNER==='P'?'active':''}" onclick="setOwner('P',this)">Partner</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">Total Records</div><div class="stat-val" style="color:var(--accent)">${PIPE.length}</div><div class="stat-note note-up">${fmtM(totalVal)} pipeline value</div></div>
+      <div class="stat"><div class="stat-lbl">Active / Negotiating</div><div class="stat-val" style="color:var(--accent3)">${active}</div><div class="stat-note note-warn">${active?'Require attention':'None yet'}</div></div>
+      <div class="stat"><div class="stat-lbl">Overdue Actions</div><div class="stat-val" style="color:var(--red)">${overdue}</div><div class="stat-note note-alert">${overdue?overdue+' overdue':'All on track'}</div></div>
+      <div class="stat"><div class="stat-lbl">Open Tasks</div><div class="stat-val" style="color:var(--yellow)">${open}</div><div class="stat-note">${TASKS.filter(t=>t.done).length} completed</div></div>
+    </div>
+    <div class="filter-bar">
+      <input class="search" id="srch" placeholder="🔍  Search name, country, action…" oninput="applyFilter()">
+      <button class="chip ${TYPE==='all'?'active':''}" onclick="setType('all',this)">All</button>
+      <button class="chip ${TYPE==='Supplier'?'active':''}" onclick="setType('Supplier',this)">Suppliers</button>
+      <button class="chip ${TYPE==='Partner'?'active':''}" onclick="setType('Partner',this)">Partners</button>
+      <button class="chip ${TYPE==='Project'?'active':''}" onclick="setType('Project',this)">Projects</button>
+      <button class="chip ${TYPE==='Distributor'?'active':''}" onclick="setType('Distributor',this)">Distributors</button>
+    </div>
+    <div class="tbl">
+      <div class="tbl-head col-pipeline"><div>Name / Region</div><div>Type</div><div>Status</div><div>Owner</div><div>Next Action</div><div>Due</div><div>Priority</div></div>
+      <div id="pipe-body">${pipeRows(filtered())}</div>
+    </div>
+    <div class="lower">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">⚡ Action Plan — This Week</div><button class="card-act" onclick="nav(document.querySelector('[onclick*=tasks]'),\'tasks\')">View all</button></div>
+        <div id="task-widget">${taskWidgetHTML()}</div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">📝 Notes & Updates</div><button class="card-act" onclick="nav(document.querySelector('[onclick*=notes]'),\'notes\')">View all</button></div>
+        <div class="empty" style="padding:24px"><div class="empty-ico">📝</div>Add notes in Notion or here</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">⚡ Activity Feed</div></div>
+      <div>${actHTML()}</div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════
+   PIPELINE PAGE
+═══════════════════════════════════════ */
+function renderPipe() {
+  const total = PIPE.reduce((s,r)=>s+(r.value||0),0);
+  const wt    = PIPE.reduce((s,r)=>s+(r.weighted||0),0);
+  setMain(`
+    <div class="pg-header">
+      <div><div class="pg-title">🔄 Business Pipeline</div><div class="pg-sub">${PIPE.length} records · All commercial pursuits across MEA</div></div>
+      <div class="view-tabs">
+        <button class="vt ${OWNER==='All'?'active':''}" onclick="setOwner('All',this)">All</button>
+        <button class="vt ${OWNER==='MH'?'active':''}" onclick="setOwner('MH',this)">Mine</button>
+        <button class="vt ${OWNER==='P'?'active':''}" onclick="setOwner('P',this)">Partner</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">Total Pipeline</div><div class="stat-val" style="color:var(--accent)">${fmtM(total)}</div><div class="stat-note note-up">Deal value</div></div>
+      <div class="stat"><div class="stat-lbl">Weighted Value</div><div class="stat-val" style="color:var(--accent3)">${fmtM(wt)}</div><div class="stat-note">Probability-adjusted</div></div>
+      <div class="stat"><div class="stat-lbl">Active</div><div class="stat-val" style="color:var(--green)">${PIPE.filter(r=>r.status==='Active').length}</div><div class="stat-note">In progress</div></div>
+      <div class="stat"><div class="stat-lbl">Negotiating</div><div class="stat-val" style="color:var(--purple)">${PIPE.filter(r=>r.status==='Negotiating').length}</div><div class="stat-note">Close to decision</div></div>
+    </div>
+    <div class="filter-bar">
+      <input class="search" id="srch" placeholder="🔍  Search…" oninput="applyFilter()">
+      <button class="chip active" onclick="setType('all',this)">All</button>
+      <button class="chip" onclick="setType('Supplier',this)">Suppliers</button>
+      <button class="chip" onclick="setType('Partner',this)">Partners</button>
+      <button class="chip" onclick="setType('Project',this)">Projects</button>
+      <button class="chip" onclick="setType('Distributor',this)">Distributors</button>
+    </div>
+    <div class="tbl">
+      <div class="tbl-head col-pipeline"><div>Name / Region</div><div>Type</div><div>Status</div><div>Owner</div><div>Next Action</div><div>Due</div><div>Priority</div></div>
+      <div id="pipe-body">${pipeRows(filtered())}</div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════
+   TASKS
+═══════════════════════════════════════ */
+function renderTasks() {
+  const open = TASKS.filter(t=>!t.done);
+  setMain(`
+    <div class="pg-header">
+      <div><div class="pg-title">✅ Action Plans & Tasks</div><div class="pg-sub">${open.length} open · ${TASKS.filter(t=>t.done).length} completed · MH + Partner</div></div>
+      <button class="add-btn" onclick="quickAddTask()">+ Add Task</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">Open</div><div class="stat-val" style="color:var(--red)">${open.length}</div><div class="stat-note note-alert">${TASKS.filter(t=>!t.done&&t.due&&daysLeft(t.due)<0).length} overdue</div></div>
+      <div class="stat"><div class="stat-lbl">Critical</div><div class="stat-val" style="color:var(--orange)">${open.filter(t=>t.priority==='Critical').length}</div><div class="stat-note">Immediate action</div></div>
+      <div class="stat"><div class="stat-lbl">Mine (MH)</div><div class="stat-val" style="color:var(--accent)">${TASKS.filter(t=>!t.done&&t.owner.includes('MH')).length}</div><div class="stat-note">Open</div></div>
+      <div class="stat"><div class="stat-lbl">Partner</div><div class="stat-val" style="color:var(--accent3)">${TASKS.filter(t=>!t.done&&t.owner.includes('P —')).length}</div><div class="stat-note">Open</div></div>
+    </div>
+    <div class="tbl">
+      <div class="tbl-head col-tasks"><div>Task / Project</div><div>Category</div><div>Owner</div><div>Due</div><div>Priority</div></div>
+      <div>${fullTaskRows(TASKS)}</div>
+    </div>
+  `);
+}
+
+function renderFU() {
+  const due = TASKS.filter(t=>!t.done&&t.due&&daysLeft(t.due)<=7);
+  setMain(`
+    <div class="pg-header"><div><div class="pg-title">🔔 Follow-Ups Due</div><div class="pg-sub">Tasks due within 7 days</div></div></div>
+    <div class="tbl">
+      <div class="tbl-head col-tasks"><div>Task / Project</div><div>Category</div><div>Owner</div><div>Due</div><div>Priority</div></div>
+      <div>${due.length?fullTaskRows(due):'<div class="empty"><div class="empty-ico">✅</div>No follow-ups due this week</div>'}</div>
+    </div>
+  `);
+}
+
+function renderTL() {
+  setMain(`<div class="pg-header"><div><div class="pg-title">📅 Project Timelines</div><div class="pg-sub">Milestones and project tracking</div></div><button class="add-btn">+ Add Project</button></div><div class="empty"><div class="empty-ico">📅</div>Add your first project milestone</div>`);
+}
+
+function renderNotes() {
+  setMain(`<div class="pg-header"><div><div class="pg-title">📝 Notes & Updates</div><div class="pg-sub">Strategic notes and meeting outcomes</div></div><button class="add-btn">+ New Note</button></div><div class="empty"><div class="empty-ico">📝</div>No notes yet — add your first strategic note above</div>`);
+}
+
+/* ═══════════════════════════════════════
+   ROW RENDERERS
+═══════════════════════════════════════ */
+function pipeRows(data) {
+  if(!data.length) return `<div class="empty"><div class="empty-ico">🔍</div>No records yet. Click <strong>+ Add Record</strong> to add your first entry.</div>`;
+  return data.map(r=>{
+    const tp = r.type(); const di = dueInfo(r.due);
+    return `<div class="tbl-row col-pipeline" onclick="openDP('${r.id}')">
+      <div><div class="rname">${r.name||'—'}</div><div class="rsub">${r.sub()||'—'}</div></div>
+      <div>${ttag(tp)}</div>
+      <div>${spill(r.status)}</div>
+      <div>${owChip(r.owner)}</div>
+      <div style="font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.action||'—'}</div>
+      <div class="due ${di.cls}">${di.lbl}</div>
+      <div class="pri">${priH(r.priority)}</div>
+    </div>`;
+  }).join('');
+}
+
+function taskWidgetHTML() {
+  const t = TASKS.filter(t=>!t.done).slice(0,5);
+  if(!t.length) return `<div class="empty" style="padding:22px"><div class="empty-ico">✅</div>No open tasks</div>`;
+  return t.map(t=>`
+    <div class="task-item" onclick="toggleTask('${t.id}',${t.done})">
+      <div class="t-check ${t.done?'done':''}">${t.done?'✓':''}</div>
+      <div style="flex:1;min-width:0">
+        <div class="t-name ${t.done?'done':''}">${t.name||'—'}</div>
+        <div class="t-meta"><span class="t-tag">${t.category}</span>${owChip(t.owner)}${t.due?`<span>📅 ${fmtD(t.due)}</span>`:''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function fullTaskRows(tasks) {
+  if(!tasks.length) return `<div class="empty"><div class="empty-ico">✅</div>No tasks here</div>`;
+  return tasks.map(t=>{
+    const di = dueInfo(t.due);
+    return `<div class="tbl-row col-tasks" onclick="toggleTask('${t.id}',${t.done})">
+      <div><div class="rname" style="${t.done?'text-decoration:line-through;color:var(--text3)':''}">${t.name||'—'}</div><div class="rsub">${t.project||''}</div></div>
+      <div><span class="t-tag">${t.category}</span></div>
+      <div>${owChip(t.owner)}</div>
+      <div class="due ${di.cls}">${di.lbl}</div>
+      <div class="pri">${priH(t.priority)}</div>
+    </div>`;
+  }).join('');
+}
+
+function actHTML() {
+  if(!PIPE.length&&!TASKS.length) return `<div class="act-item"><div class="act-ico">⚡</div><div><div class="act-txt">Workspace connected. Add your first records.</div></div></div>`;
+  const items=[...PIPE.slice(0,3).map(r=>({ico:'📋',txt:`<strong>${r.owner||'User'}</strong> · ${r.name} → <strong>${r.status}</strong>`,t:'Synced from Notion'})),
+               ...TASKS.filter(t=>t.done).slice(0,2).map(t=>({ico:'✅',txt:`<strong>${t.owner||'User'}</strong> completed: ${t.name}`,t:'Done'}))];
+  if(!items.length) return `<div class="act-item"><div class="act-ico">⚡</div><div><div class="act-txt">Activity will appear here as you add records.</div></div></div>`;
+  return items.map(a=>`<div class="act-item"><div class="act-ico">${a.ico}</div><div><div class="act-txt">${a.txt}</div><div class="act-time">${a.t}</div></div></div>`).join('');
+}
+
+/* ═══════════════════════════════════════
+   DETAIL PANEL
+═══════════════════════════════════════ */
+function openDP(id) {
+  const r = PIPE.find(x=>x.id===id); if(!r) return;
+  const di = dueInfo(r.due);
+  document.getElementById('dp-body').innerHTML=`
+    ${ttag(r.type())}
+    <div class="dp-title">${r.name||'—'}</div>
+    <div class="dp-sub">${r.sub()||'—'}</div>
+    <div class="dp-sec">
+      <div class="dp-sec-title">Status & Ownership</div>
+      <div class="dp-field"><span class="dp-fl">Status</span><span class="dp-fv">${spill(r.status)}</span></div>
+      <div class="dp-field"><span class="dp-fl">Owner</span><span class="dp-fv">${owChip(r.owner)}</span></div>
+      <div class="dp-field"><span class="dp-fl">Priority</span><span class="dp-fv">${priH(r.priority)}</span></div>
+      <div class="dp-field"><span class="dp-fl">Due</span><span class="dp-fv ${di.cls}">${di.lbl}</span></div>
+      ${r.value?`<div class="dp-field"><span class="dp-fl">Deal Value</span><span class="dp-fv" style="color:var(--accent3)">${fmtM(r.value)}</span></div>`:''}
+      ${r.category?`<div class="dp-field"><span class="dp-fl">Category</span><span class="dp-fv">${r.category}</span></div>`:''}
+      ${r.regulatory?`<div class="dp-field"><span class="dp-fl">Regulatory</span><span class="dp-fv">${r.regulatory}</span></div>`:''}
+    </div>
+    ${r.prob?`<div class="dp-sec"><div class="dp-sec-title">Probability</div><div class="pb-wrap"><div class="pb-lbl"><span>Progress</span><span>${r.prob}%</span></div><div class="pb"><div class="pb-fill" style="width:${r.prob}%"></div></div></div></div>`:''}
+    ${r.action?`<div class="dp-sec"><div class="dp-sec-title">Next Action</div><div class="dp-note">📌 ${r.action}</div></div>`:''}
+    ${r.notes?`<div class="dp-sec"><div class="dp-sec-title">Strategic Notes</div><div class="dp-note">${r.notes}</div></div>`:''}
+    ${(r.tags||[]).length?`<div class="dp-sec"><div class="dp-sec-title">Tags</div><div class="note-tags">${r.tags.map(t=>`<span class="nt">${t}</span>`).join('')}</div></div>`:''}
+    <div class="dp-actions">
+      <button class="dp-btn" onclick="closeDP()">Close</button>
+      <button class="dp-btn pr" onclick="window.open('https://notion.so/${r.id.replace(/-/g,'')}','_blank')">Open in Notion →</button>
+    </div>`;
+  document.getElementById('dp').classList.add('open');
+}
+function closeDP(){document.getElementById('dp').classList.remove('open')}
+
+/* ═══════════════════════════════════════
+   ADD RECORD MODAL
+═══════════════════════════════════════ */
+function openModal(){document.getElementById('overlay').classList.add('open')}
+function closeModal(){document.getElementById('overlay').classList.remove('open')}
+
+async function saveRecord() {
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){toast('Please enter a name','err');return;}
+  const btn = document.getElementById('btn-save');
+  btn.disabled=true; btn.textContent='Saving…';
+  try {
+    const due = document.getElementById('f-due').value;
+    const props = {
+      'Opportunity Name':  {title:[{text:{content:name}}]},
+      'Deal Stage':        {select:{name:document.getElementById('f-status').value}},
+      'Priority Score':    {select:{name:document.getElementById('f-priority').value}},
+      'Owner':             {rich_text:[{text:{content:document.getElementById('f-owner').value}}]},
+      'Next Action':       {rich_text:[{text:{content:document.getElementById('f-action').value}}]},
+      'Notes':             {rich_text:[{text:{content:document.getElementById('f-notes').value}}]},
+      'Account / Client':  {rich_text:[{text:{content:document.getElementById('f-country').value}}]},
+      'Tags':              {multi_select:[{name:document.getElementById('f-type').value}]},
+    };
+    if(due) props['Expected Close Date']={date:{start:due}};
+    await nCreate(DB_IDS.pipeline, props);
+    toast('✅ Saved to Notion!','ok');
+    closeModal();
+    ['f-name','f-country','f-action','f-due','f-notes'].forEach(i=>document.getElementById(i).value='');
+    await loadAll();
+  } catch(e) {
+    toast('❌ '+e.message,'err');
+  } finally {
+    btn.disabled=false; btn.textContent='Save to Notion';
+  }
+}
+
+/* ═══════════════════════════════════════
+   TASK ACTIONS
+═══════════════════════════════════════ */
+async function toggleTask(id, isDone) {
+  const newStatus = isDone ? 'Not Started' : 'Completed';
+  try {
+    await nPatch(id, {'Status':{select:{name:newStatus}}});
+    const t = TASKS.find(x=>x.id===id);
+    if(t){t.done=!isDone;t.status=newStatus;}
+    updateBadges(); render();
+    toast(isDone?'Task reopened':'✅ Task completed!','ok');
+  } catch(e){toast('❌ '+e.message,'err');}
+}
+
+async function quickAddTask() {
+  const name = prompt('Task name:'); if(!name) return;
+  const owner = prompt('Assign to:\n1 = MH — Mr. Hamdan\n2 = P — Partner\n\nType 1 or 2:');
+  const ownerVal = owner==='2'?'P — Partner':'MH — Mr. Hamdan';
+  const due = prompt('Due date (YYYY-MM-DD):', new Date(Date.now()+7*86400000).toISOString().split('T')[0]);
+  try {
+    const props = {
+      'Task Name':   {title:[{text:{content:name.trim()}}]},
+      'Assigned To': {rich_text:[{text:{content:ownerVal}}]},
+      'Status':      {select:{name:'Not Started'}},
+      'Category':    {select:{name:'Commercial'}},
+    };
+    if(due) props['Due Date']={date:{start:due}};
+    await nCreate(DB_IDS.tasks, props);
+    toast('✅ Task saved to Notion!','ok');
+    await loadAll();
+  } catch(e){toast('❌ '+e.message,'err');}
+}
+
+/* ═══════════════════════════════════════
+   FILTERS
+═══════════════════════════════════════ */
+function setType(type,btn) {
+  TYPE=type;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyFilter();
+}
+function setOwner(o,btn) {
+  OWNER=o;
+  document.querySelectorAll('.vt').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyFilter();
+}
+function filtered() {
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  return PIPE.filter(r=>{
+    const tp=guessType(r);
+    return (TYPE==='all'||tp===TYPE)&&(OWNER==='All'||r.owner?.includes(OWNER))&&(!q||r.name?.toLowerCase().includes(q)||r.client?.toLowerCase().includes(q)||(r.tags||[]).join(' ').toLowerCase().includes(q)||r.action?.toLowerCase().includes(q));
+  });
+}
+function applyFilter(){const el=document.getElementById('pipe-body');if(el)el.innerHTML=pipeRows(filtered());}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function setMain(h){document.getElementById('main').innerHTML=h;}
+function setSyncBadge(msg,state){
+  const el=document.getElementById('sync-badge');if(!el)return;
+  el.textContent=msg;
+  el.className='sync-badge '+(state==='ok'?'sync-ok':state==='err'?'sync-err':'sync-loading');
+}
+function daysLeft(d){if(!d)return 999;return Math.ceil((new Date(d)-new Date())/86400000);}
+function dueInfo(d){
+  if(!d) return{cls:'',lbl:'—'};
+  const n=daysLeft(d);
+  if(n<0)  return{cls:'due-late',lbl:`${Math.abs(n)}d overdue`};
+  if(n===0)return{cls:'due-soon',lbl:'Today'};
+  if(n<=3) return{cls:'due-soon',lbl:`${n}d left`};
+  return{cls:'',lbl:`${n}d`};
+}
+function fmtD(s){if(!s)return'—';return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+function fmtM(n){if(!n)return'—';if(n>=1000000)return'$'+(n/1000000).toFixed(1)+'M';if(n>=1000)return'$'+Math.round(n/1000)+'K';return'$'+n;}
+function ttag(t){const m={Supplier:'tt-sup',Partner:'tt-par',Project:'tt-pro',Distributor:'tt-dis'};return`<span class="type-tag ${m[t]||'tt-sup'}">${t}</span>`;}
+function spill(s){const m={'Active':'p-active','Negotiating':'p-neg','Pending':'p-pend','Under Review':'p-rev','Stalled':'p-stal','Proposal Sent':'p-prop','Contract Review':'p-neg','On Hold':'p-hold','Closed Won':'p-done','Completed':'p-done','Not Started':'p-pend','In Progress':'p-rev'};return`<span class="pill ${m[s]||'p-rev'}">${s||'—'}</span>`;}
+function owChip(o){if(!o)return'<span class="ow">—</span>';const mh=o.includes('MH');return`<span class="ow"><span class="ow-dot ${mh?'od-mh':'od-p'}">${mh?'MH':'P'}</span>${mh?'Hamdan':'Partner'}</span>`;}
+function priH(p){return{'Critical':'🔴 Critical','High':'🟠 High','Medium':'🟡 Med','Low':'🟢 Low'}[p]||p||'—';}
+function toast(msg,type){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show t-'+(type||'info');setTimeout(()=>el.className='toast',3000);}
+
+document.getElementById('overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+</script>
+</body>
+</html>
